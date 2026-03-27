@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Furnix — Room Preview</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #111111;
+            --off-white: #f8f6f2;
+            --accent: #c8a97e;
+            --gray-light: #e5e2db;
+            --shadow-md: 0 20px 40px -12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+        }
+
+        h1, h2, h3, .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 48px;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: rgba(248, 246, 242, 0.96);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 48px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--black);
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--black);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .hamburger {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Room Preview Layout */
+        .room-preview-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 32px;
+            margin: 40px 0;
+            min-height: 600px;
+        }
+
+        .product-sidebar {
+            background: white;
+            padding: 24px;
+            overflow-y: auto;
+            max-height: 70vh;
+        }
+
+        .product-sidebar h3 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .room-product {
+            display: flex;
+            gap: 15px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid var(--gray-light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .room-product:hover {
+            background: var(--off-white);
+            transform: translateX(5px);
+        }
+
+        .room-product img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+        }
+
+        .room-preview-area {
+            position: relative;
+            background: #d4cdc0;
+            min-height: 600px;
+            overflow: hidden;
+            border: 2px solid var(--gray-light);
+        }
+
+        .room-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        .placed-item {
+            position: absolute;
+            cursor: grab;
+            z-index: 10;
+            width: 140px;
+        }
+
+        .placed-item:active {
+            cursor: grabbing;
+        }
+
+        .placed-item img {
+            width: 100%;
+            box-shadow: var(--shadow-md);
+            border-radius: 8px;
+        }
+
+        .remove-item-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #c0392b;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--black);
+            color: var(--black);
+            padding: 10px 24px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--black);
+            color: white;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #9a9285;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 24px; }
+            .room-preview-container {
+                grid-template-columns: 1fr;
+            }
+            .nav-menu {
+                display: none;
+                position: fixed;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background: white;
+                flex-direction: column;
+                padding: 2rem;
+                gap: 1.5rem;
+            }
+            .nav-menu.active { display: flex; }
+            .hamburger { display: block; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="home.html" class="logo">Furnix</a>
+        <div class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="home.html">Home</a></li>
+            <li><a href="product.html">Shop</a></li>
+            <li><a href="colloection.html">Collections</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-icons">
+            <i class="fas fa-search" onclick="window.location.href='product.html'"></i>
+            <i class="far fa-heart" onclick="window.location.href='wistlist.html'"></i>
+            <i class="fas fa-shopping-bag" onclick="window.location.href='cart.html'"></i>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    <div class="section-subtitle">Interactive Experience</div>
+    <h1 class="section-title">Preview in Your Room</h1>
+
+    <div class="room-preview-container">
+        <div class="product-sidebar">
+            <h3>Choose Furniture</h3>
+            <div id="roomProductsList"></div>
+        </div>
+        <div class="room-preview-area" id="roomArea">
+            <img src="https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=800" class="room-bg" id="roomBg">
+            <div id="placedItemsContainer" style="position:relative; z-index:5; width:100%; height:100%; min-height:500px;"></div>
+        </div>
+    </div>
+    <button class="btn-secondary" id="clearRoomBtn">Clear All Items</button>
+</main>
+
+<script>
+    const products = [
+        { id: 1, name: "Eos Lounge Chair", price: 890, image: "https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=200" },
+        { id: 2, name: "Nova Console", price: 1290, image: "https://images.pexels.com/photos/276583/pexels-photo-276583.jpeg?auto=compress&cs=tinysrgb&w=200" },
+        { id: 3, name: "Aura Table", price: 750, image: "https://images.pexels.com/photos/276534/pexels-photo-276534.jpeg?auto=compress&cs=tinysrgb&w=200" },
+        { id: 4, name: "Cielo Bed", price: 2450, image: "https://images.pexels.com/photos/1648771/pexels-photo-1648771.jpeg?auto=compress&cs=tinysrgb&w=200" }
+    ];
+
+    let placedItems = JSON.parse(localStorage.getItem('room_items')) || [];
+
+    function saveRoomItems() {
+        localStorage.setItem('room_items', JSON.stringify(placedItems));
+    }
+
+    function addRoomItem(product) {
+        placedItems.push({
+            ...product,
+            id: Date.now(),
+            x: Math.random() * 300 + 100,
+            y: Math.random() * 200 + 100
+        });
+        saveRoomItems();
+        renderRoomPreview();
+    }
+
+    function removeRoomItem(itemId) {
+        placedItems = placedItems.filter(i => i.id !== itemId);
+        saveRoomItems();
+        renderRoomPreview();
+    }
+
+    function clearRoom() {
+        placedItems = [];
+        saveRoomItems();
+        renderRoomPreview();
+    }
+
+    function makeDraggable(element, item) {
+        let isDragging = false;
+        let startX, startY, initialLeft, initialTop;
+
+        element.onmousedown = (e) => {
+            if (e.target.classList.contains('remove-item-btn')) return;
+            isDragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            initialLeft = parseInt(element.style.left);
+            initialTop = parseInt(element.style.top);
+            element.style.cursor = 'grabbing';
+            e.preventDefault();
+        };
+
+        document.onmousemove = (e) => {
+            if (!isDragging) return;
+            let dx = e.clientX - startX;
+            let dy = e.clientY - startY;
+            element.style.left = (initialLeft + dx) + 'px';
+            element.style.top = (initialTop + dy) + 'px';
+        };
+
+        document.onmouseup = () => {
+            if (isDragging) {
+                let idx = placedItems.findIndex(i => i.id === item.id);
+                if (idx !== -1) {
+                    placedItems[idx].x = parseInt(element.style.left);
+                    placedItems[idx].y = parseInt(element.style.top);
+                    saveRoomItems();
+                }
+                isDragging = false;
+                element.style.cursor = 'grab';
+            }
+        };
+    }
+
+    function renderRoomPreview() {
+        const productList = document.getElementById('roomProductsList');
+        const container = document.getElementById('placedItemsContainer');
+
+        // Render product list
+        productList.innerHTML = products.map(p => `
+            <div class="room-product" onclick="addRoomItem(${JSON.stringify(p).replace(/"/g, '&quot;')})">
+                <img src="${p.image}" alt="${p.name}">
+                <div>
+                    <strong>${p.name}</strong><br>
+                    <small>$${p.price}</small>
+                </div>
+            </div>
+        `).join('');
+
+        // Render placed items
+        container.innerHTML = '';
+        placedItems.forEach(item => {
+            const draggable = document.createElement('div');
+            draggable.className = 'placed-item';
+            draggable.style.left = item.x + 'px';
+            draggable.style.top = item.y + 'px';
+            draggable.style.position = 'absolute';
+            draggable.innerHTML = `
+                <img src="${item.image}" alt="${item.name}">
+                <button class="remove-item-btn" onclick="event.stopPropagation(); removeRoomItem(${item.id})">×</button>
+            `;
+            container.appendChild(draggable);
+            makeDraggable(draggable, item);
+        });
+    }
+
+    function toggleMenu() {
+        document.getElementById('navMenu').classList.toggle('active');
+    }
+
+    document.getElementById('clearRoomBtn').addEventListener('click', clearRoom);
+    renderRoomPreview();
+</script>
+</body>
+</html>

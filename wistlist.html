@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Furnix — Your Wishlist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #111111;
+            --off-white: #f8f6f2;
+            --accent: #c8a97e;
+            --gray-light: #e5e2db;
+            --gray-mid: #9a9285;
+            --shadow-sm: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 20px 40px -12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+        }
+
+        h1, h2, h3, .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 48px;
+        }
+
+        .btn-primary {
+            background: var(--black);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+        }
+
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: rgba(248, 246, 242, 0.96);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 48px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--black);
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--black);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1.5rem;
+            position: relative;
+        }
+
+        .badge {
+            position: absolute;
+            top: -8px;
+            background: var(--accent);
+            color: white;
+            font-size: 0.6rem;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-badge { right: -10px; }
+        .wishlist-badge { right: 35px; }
+
+        .hamburger {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 48px 0;
+        }
+
+        .product-card {
+            background: white;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-title {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price {
+            color: var(--accent);
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+
+        .empty-wishlist {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .empty-wishlist i {
+            font-size: 4rem;
+            color: var(--gray-light);
+            margin-bottom: 20px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--gray-mid);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: 2.8rem;
+            font-weight: 500;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 24px; }
+            .nav-menu {
+                display: none;
+                position: fixed;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background: white;
+                flex-direction: column;
+                padding: 2rem;
+                gap: 1.5rem;
+            }
+            .nav-menu.active { display: flex; }
+            .hamburger { display: block; }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--black);
+            color: white;
+            padding: 12px 24px;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="home.html" class="logo">Furnix</a>
+        <div class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="home.html">Home</a></li>
+            <li><a href="product.html">Shop</a></li>
+            <li><a href="colloection.html">Collections</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-icons">
+            <i class="fas fa-search" onclick="window.location.href='product.html'"></i>
+            <div style="position:relative"><i class="far fa-heart" onclick="window.location.href='wistlist.html'"></i>
+                <!-- <span class="badge wishlist-badge" id="wishlistBadge">0</span> -->
+            </div>
+            <div style="position:relative"><i class="fas fa-shopping-bag" onclick="window.location.href='cart.html'"></i><span class="badge cart-badge" id="cartBadge">0</span></div>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    <div class="section-subtitle">Saved Items</div>
+    <h1 class="section-title">Your Wishlist</h1>
+    <div id="wishlistContainer"></div>
+</main>
+
+<script>
+    let cart = JSON.parse(localStorage.getItem('furnix_cart')) || [];
+    let wishlist = JSON.parse(localStorage.getItem('furnix_wishlist')) || [];
+
+    function saveCart() { localStorage.setItem('furnix_cart', JSON.stringify(cart)); updateBadges(); }
+    function saveWishlist() { localStorage.setItem('furnix_wishlist', JSON.stringify(wishlist)); updateBadges(); }
+    
+    function updateBadges() {
+        document.getElementById('cartBadge').innerText = cart.reduce((a,b)=>a+b.quantity,0);
+        document.getElementById('wishlistBadge').innerText = wishlist.length;
+    }
+
+    function showToast(msg) {
+        let t = document.createElement('div');
+        t.className = 'toast';
+        t.innerText = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2000);
+    }
+
+    function addToCart(product) {
+        let existing = cart.find(p => p.id === product.id);
+        if (existing) existing.quantity++;
+        else cart.push({ ...product, quantity: 1 });
+        saveCart();
+        showToast(`✨ ${product.name} added to cart`);
+    }
+
+    function removeFromWishlist(productId) {
+        wishlist = wishlist.filter(p => p.id !== productId);
+        saveWishlist();
+        renderWishlist();
+        showToast('Removed from wishlist');
+    }
+
+    function viewProduct(id) {
+        localStorage.setItem('selectedProductId', id);
+        window.location.href = 'productdetail.html';
+    }
+
+    function renderWishlist() {
+        const container = document.getElementById('wishlistContainer');
+        
+        if (!wishlist || wishlist.length === 0) {
+            container.innerHTML = `
+                <div class="empty-wishlist">
+                    <i class="far fa-heart"></i>
+                    <h2>Your wishlist is empty</h2>
+                    <p>Save your favorite items here.</p>
+                    <a href="product.html" class="btn-primary" style="display: inline-block; margin-top: 20px;">Explore Products →</a>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = `
+            <div class="products-grid">
+                ${wishlist.map(p => `
+                    <div class="product-card" onclick="viewProduct(${p.id})">
+                        <img class="product-img" src="${p.image}" alt="${p.name}">
+                        <div class="product-info">
+                            <h3 class="product-title">${p.name}</h3>
+                            <div class="product-price">$${p.price}</div>
+                            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                <button class="btn-primary" onclick="event.stopPropagation(); addToCart(${JSON.stringify(p).replace(/"/g, '&quot;')})">Add to Cart</button>
+                                <button class="btn-primary" style="background: #c0392b;" onclick="event.stopPropagation(); removeFromWishlist(${p.id})">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    function toggleMenu() {
+        document.getElementById('navMenu').classList.toggle('active');
+    }
+
+    renderWishlist();
+    updateBadges();
+</script>
+</body>
+</html>

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Furnix — Product Details</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #111111;
+            --off-white: #f8f6f2;
+            --accent: #c8a97e;
+            --accent-dark: #b58d5e;
+            --gray-light: #e5e2db;
+            --gray-mid: #9a9285;
+            --shadow-sm: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 20px 40px -12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--off-white);
+            color: var(--black);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 48px;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            background: var(--black);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--black);
+            color: var(--black);
+            padding: 14px 32px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-secondary:hover {
+            background: var(--black);
+            color: white;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: rgba(248, 246, 242, 0.96);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 48px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--black);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .logo:hover {
+            color: var(--accent);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--black);
+            transition: var(--transition);
+        }
+
+        .nav-menu a:hover {
+            color: var(--accent);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1.5rem;
+            position: relative;
+        }
+
+        .nav-icons i {
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-icons i:hover {
+            color: var(--accent);
+        }
+
+        .badge {
+            position: absolute;
+            top: -8px;
+            background: var(--accent);
+            color: white;
+            font-size: 0.6rem;
+            font-weight: 600;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-badge {
+            right: -10px;
+        }
+
+        .wishlist-badge {
+            right: 35px;
+        }
+
+        .hamburger {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Product Detail */
+        .product-detail {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            margin: 60px 0;
+        }
+
+        .product-gallery img {
+            width: 100%;
+            height: auto;
+        }
+
+        .thumbnails {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .thumbnails img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: var(--transition);
+        }
+
+        .thumbnails img:hover,
+        .thumbnails img.active {
+            opacity: 1;
+            border: 1px solid var(--accent);
+        }
+
+        .product-info h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .product-category {
+            color: var(--accent);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .product-price {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin: 1rem 0;
+        }
+
+        .rating {
+            color: #ffb74d;
+            margin: 1rem 0;
+        }
+
+        .product-description {
+            margin: 1.5rem 0;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .features-list {
+            border-top: 1px solid var(--gray-light);
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .features-list p {
+            margin: 0.8rem 0;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--black);
+            color: white;
+            padding: 12px 24px;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .scroll-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--black);
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            border: none;
+            z-index: 99;
+        }
+
+        .scroll-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .scroll-top:hover {
+            background: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 24px;
+            }
+            .product-detail {
+                grid-template-columns: 1fr;
+            }
+            .nav-menu {
+                display: none;
+                position: fixed;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background: white;
+                flex-direction: column;
+                padding: 2rem;
+                gap: 1.5rem;
+                box-shadow: var(--shadow-sm);
+            }
+            .nav-menu.active {
+                display: flex;
+            }
+            .hamburger {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="home.html" class="logo">Furnix</a>
+        <div class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="home.html">Home</a></li>
+            <li><a href="product.html">Shop</a></li>
+            <li><a href="colloection.html">Collections</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-icons">
+            <i class="fas fa-search" onclick="window.location.href='product.html'"></i>
+            <div style="position:relative">
+                <i class="far fa-heart" onclick="window.location.href='wishlist.html'"></i>
+                <!-- <span class="badge wishlist-badge" id="wishlistBadge">0</span> -->
+            </div>
+            <div style="position:relative">
+                <i class="fas fa-shopping-bag" onclick="window.location.href='cart.html'"></i>
+                <span class="badge cart-badge" id="cartBadge">0</span>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    <div id="productContent"></div>
+</main>
+
+<button class="scroll-top" id="scrollTopBtn" onclick="scrollToTop()"><i class="fas fa-arrow-up"></i></button>
+
+<script>
+    const products = [
+        { id: 1, name: "Eos Lounge Chair", category: "Living", price: 890, image: "https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=600", rating: 5, description: "Elegant curved lounge chair with premium walnut base. Designed for ultimate comfort and timeless style. Features plush cushioning and sustainable materials.", materials: "Walnut wood, Premium fabric", dimensions: "32\" W x 34\" D x 28\" H", weight: "45 lbs" },
+        { id: 2, name: "Nova Media Console", category: "Living", price: 1290, image: "https://images.pexels.com/photos/276583/pexels-photo-276583.jpeg?auto=compress&cs=tinysrgb&w=600", rating: 4.9, description: "Minimalist walnut media console with soft-close drawers and integrated cable management. Perfect for modern living rooms.", materials: "Solid Walnut", dimensions: "70\" W x 18\" D x 24\" H", weight: "85 lbs" },
+        { id: 3, name: "Aura Coffee Table", category: "Living", price: 750, image: "https://images.pexels.com/photos/276534/pexels-photo-276534.jpeg?auto=compress&cs=tinysrgb&w=600", rating: 5, description: "Marble top coffee table with brass accents. A stunning centerpiece that combines luxury with functionality.", materials: "Marble, Brass", dimensions: "48\" W x 28\" D x 16\" H", weight: "95 lbs" },
+        { id: 4, name: "Cielo Bed Frame", category: "Bedroom", price: 2450, image: "https://images.pexels.com/photos/1648771/pexels-photo-1648771.jpeg?auto=compress&cs=tinysrgb&w=600", rating: 5, description: "Solid oak bed frame with upholstered headboard. Crafted for restful sleep and timeless elegance.", materials: "Oak wood, Linen fabric", dimensions: "Queen", weight: "120 lbs" },
+        { id: 5, name: "Apex Desk", category: "Office", price: 895, image: "https://images.pexels.com/photos/276583/pexels-photo-276583.jpeg?auto=compress&cs=tinysrgb&w=600", rating: 4.8, description: "Height-adjustable smart desk with integrated cable management. Perfect for modern workspaces.", materials: "Bamboo, Steel", dimensions: "55\" W x 28\" D x adjustable H", weight: "75 lbs" },
+        { id: 6, name: "Lumina Pendant", category: "Lighting", price: 320, image: "https://images.pexels.com/photos/2079249/pexels-photo-2079249.jpeg?auto=compress&cs=tinysrgb&w=600", rating: 4.9, description: "Brass and glass pendant light. Warm ambient lighting that adds elegance to any room.", materials: "Brass, Glass", dimensions: "12\" Dia x 15\" H", weight: "8 lbs" }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('furnix_cart')) || [];
+    let wishlist = JSON.parse(localStorage.getItem('furnix_wishlist')) || [];
+    let currentProduct = null;
+
+    function saveCart() { localStorage.setItem('furnix_cart', JSON.stringify(cart)); updateBadges(); }
+    function saveWishlist() { localStorage.setItem('furnix_wishlist', JSON.stringify(wishlist)); updateBadges(); }
+    
+    function updateBadges() {
+        document.getElementById('cartBadge').innerText = cart.reduce((a,b)=>a+b.quantity,0);
+        document.getElementById('wishlistBadge').innerText = wishlist.length;
+    }
+
+    function showToast(msg) {
+        let t = document.createElement('div');
+        t.className = 'toast';
+        t.innerText = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2000);
+    }
+
+    function addToCart() {
+        if (!currentProduct) return;
+        let existing = cart.find(p => p.id === currentProduct.id);
+        if (existing) existing.quantity++;
+        else cart.push({ ...currentProduct, quantity: 1 });
+        saveCart();
+        showToast(`✨ ${currentProduct.name} added to cart`);
+    }
+
+    function toggleWishlist() {
+        if (!currentProduct) return;
+        let idx = wishlist.findIndex(p => p.id === currentProduct.id);
+        if (idx === -1) { wishlist.push(currentProduct); showToast(`❤️ Added to wishlist`); }
+        else { wishlist.splice(idx, 1); showToast(`Removed from wishlist`); }
+        saveWishlist();
+        updateWishlistButton();
+    }
+
+    function updateWishlistButton() {
+        const btn = document.getElementById('wishlistBtn');
+        if (btn && currentProduct) {
+            const inWishlist = wishlist.some(p => p.id === currentProduct.id);
+            btn.innerHTML = inWishlist ? '<i class="fas fa-heart"></i> Remove from Wishlist' : '<i class="far fa-heart"></i> Add to Wishlist';
+        }
+    }
+
+    function renderProduct() {
+        const productId = localStorage.getItem('selectedProductId');
+        currentProduct = products.find(p => p.id == productId) || products[0];
+        
+        const container = document.getElementById('productContent');
+        container.innerHTML = `
+            <div class="product-detail">
+                <div class="product-gallery">
+                    <img id="mainImage" src="${currentProduct.image}" alt="${currentProduct.name}">
+                    <div class="thumbnails">
+                        <img src="${currentProduct.image}" onclick="changeImage(this.src)">
+                    </div>
+                </div>
+                <div class="product-info">
+                    <div class="product-category">${currentProduct.category}</div>
+                    <h1>${currentProduct.name}</h1>
+                    <div class="rating">${'★'.repeat(5)} ${currentProduct.rating}</div>
+                    <div class="product-price">$${currentProduct.price}</div>
+                    <p class="product-description">${currentProduct.description}</p>
+                    <div class="features-list">
+                        <p><strong>Materials:</strong> ${currentProduct.materials}</p>
+                        <p><strong>Dimensions:</strong> ${currentProduct.dimensions}</p>
+                        <p><strong>Weight:</strong> ${currentProduct.weight}</p>
+                        <p><strong>Warranty:</strong> 5 years</p>
+                    </div>
+                    <div class="product-actions">
+                        <button class="btn-primary" onclick="addToCart()">Add to Cart</button>
+                        <button class="btn-secondary" id="wishlistBtn" onclick="toggleWishlist()"><i class="far fa-heart"></i> Add to Wishlist</button>
+                        <button class="btn-secondary" onclick="window.location.href='roomeprivew.html'">View in Room</button>
+                    </div>
+                    <p style="margin-top: 1rem; font-size: 0.8rem; color: var(--gray-mid);"><i class="fas fa-truck"></i> Free delivery • 30-day returns</p>
+                </div>
+            </div>
+        `;
+        updateWishlistButton();
+    }
+
+    function changeImage(src) {
+        document.getElementById('mainImage').src = src;
+    }
+
+    function toggleMenu() {
+        document.getElementById('navMenu').classList.toggle('active');
+    }
+
+    function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('scroll', () => {
+        document.getElementById('scrollTopBtn').classList.toggle('show', window.scrollY > 400);
+    });
+
+    renderProduct();
+    updateBadges();
+</script>
+</body>
+</html>
